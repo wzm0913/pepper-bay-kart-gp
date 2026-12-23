@@ -1,26 +1,17 @@
-// Pepper Bay Kart GP entry point (Node 22, standard library only).
-// Copies game/ and screenshots/ beside this file into the output directory
-// and writes dossier.json with the vendored make.fun library, so the judge
-// reads exactly the static game a browser would open offline.
+// Pepper Bay Kart GP — make.fun hand-in entrypoint.
+//
+// The platform runs this file and expects a self-contained bundle:
+// the playable game, its screenshots, and a dossier.json describing
+// them. So: pick the output folder, stage the static assets into
+// it, then let the vendor kit validate everything against the
+// platform caps and produce the dossier bytes we write out.
 
-import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { buildDossier, DossierError, type DossierCaps } from './vendor/makefun-game.ts';
+import { cpSync, mkdirSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { buildDossier } from './vendor/makefun-game.ts';
 
-const here = fileURLToPath(new URL('.', import.meta.url));
-const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
-
-mkdirSync(out, { recursive: true });
-cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
-mkdirSync(join(out, 'screenshots'), { recursive: true });
-if (existsSync(join(here, 'screenshots'))) {
-  cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
-}
-
-// Caps mirror the scorer's gate: dossier text budget, at most four
-// screenshots of 256 KiB, and the game tree's file/byte/path limits.
-const caps: DossierCaps = {
+// Size limits handed to the kit builder.
+const bundleCaps = {
   text_max_bytes: 163840,
   screenshots: { max: 4, max_bytes: 262144 },
   game_max_files: 993,
@@ -28,10 +19,26 @@ const caps: DossierCaps = {
   game_path_max_bytes: 1000,
 };
 
-try {
-  writeFileSync(join(out, 'dossier.json'), buildDossier(out, caps));
-} catch (err) {
-  if (!(err instanceof DossierError)) throw err;
-  console.error(`main.ts: no dossier.json written: ${err.message}`);
-  process.exitCode = 1;
+// Env override wins, then a CLI argument, then a plain ./out.
+const destination = resolve(
+  process.env.MAKEFUN_OUTPUT_DIR || process.argv[2] || 'out',
+);
+
+// Assets live next to this file, wherever it is invoked from.
+const sourceRoot = import.meta.dirname;
+
+mkdirSync(destination, { recursive: true });
+
+// Stage game/ and screenshots/ into the bundle, unless the caller
+// pointed the output straight at the source tree itself.
+if (destination !== resolve(sourceRoot)) {
+  for (const folder of ['game', 'screenshots']) {
+    cpSync(join(sourceRoot, folder), join(destination, folder), {
+      recursive: true,
+    });
+  }
 }
+
+// Build (and validate) the dossier, then persist it in the bundle.
+const dossierBytes = buildDossier(destination, bundleCaps);
+writeFileSync(join(destination, 'dossier.json'), dossierBytes);

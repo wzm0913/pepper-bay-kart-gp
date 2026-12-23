@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pepper Bay Kart GP</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage">
+  <canvas id="game" width="1280" height="720"></canvas>
+
+  <section id="menu" class="panel">
+    <p class="eyebrow">SIX KARTS &middot; THREE LAPS &middot; ONE VERY SPICY BAY</p>
+    <h1>Pepper Bay<br><span>Kart GP</span></h1>
+    <p class="tagline">Drift the harbour bends, grab a chili, and cross the line
+      before the whole grid does. The tide is out and the track is hot.</p>
+    <div class="difficulty" role="group" aria-label="Difficulty">
+      <button data-diff="0">Casual</button>
+      <button data-diff="1" class="selected">Spicy</button>
+      <button data-diff="2">Scorching</button>
+    </div>
+    <button id="play">Start race</button>
+    <ul class="controls">
+      <li><b>W A S D / arrows</b> drive</li>
+      <li><b>Shift</b> drift, release for boost</li>
+      <li><b>Space / E</b> use item</li>
+      <li><b>P</b> pause &middot; <b>M</b> mute &middot; <b>R</b> restart</li>
+    </ul>
+  </section>
+
+  <section id="pause" class="panel small hidden">
+    <h2>Paused</h2>
+    <p>The bay waits for no kart. Well, just this once.</p>
+    <button id="resume">Resume</button>
+    <button id="restart-from-pause" class="ghost">Restart race</button>
+  </section>
+
+  <section id="results" class="panel small hidden">
+    <p class="eyebrow">PEPPER BAY KART GP</p>
+    <h2 id="result-title">Finish</h2>
+    <ol id="standings"></ol>
+    <button id="race-again">Race again</button>
+    <button id="back-to-menu" class="ghost">Back to menu</button>
+  </section>
+
+  <div id="touch" aria-hidden="true">
+    <div class="touch-left">
+      <button data-key="left">&#9664;</button>
+      <button data-key="right">&#9654;</button>
+    </div>
+    <div class="touch-right">
+      <button data-key="item">ITEM</button>
+      <button data-key="drift">DRIFT</button>
+      <button data-key="brake">BRAKE</button>
+      <button data-key="gas" class="gas">GAS</button>
+    </div>
+  </div>
+</main>
+<script type="module" src="main.js"></script>
+</body>
+</html>

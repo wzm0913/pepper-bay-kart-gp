@@ -28,8 +28,9 @@ python3 -m http.server 8080 --directory game
 mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 ```
 
-Layout: `game/` is the playable game (`index.html`, `style.css`, and the
-`track` / `karts` / `items` / `render` / `audio` / `main` modules),
+Layout: `game/` is the playable game (`index.html`, `style.css`, and one
+self-contained `main.js` module — track spline, karts, AI, items,
+rendering and synthesized audio),
 `screenshots/` holds real renders of it, `main.ts` is the entry point, and
 `vendor/makefun-game.ts` is the make.fun kit library, copied unchanged.
 
